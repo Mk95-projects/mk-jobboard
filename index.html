@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MK Job Board — CFD Trading Desk Roles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Sora:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* ─── RESET & BASE ─────────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg:        #0d0f14;
+    --bg2:       #141720;
+    --bg3:       #1c2030;
+    --border:    rgba(255,255,255,.07);
+    --border2:   rgba(255,255,255,.13);
+    --text:      #e8eaf0;
+    --muted:     #6b7280;
+    --accent:    #00e5a0;
+    --accent-dim:#00e5a022;
+    --accent2:   #3d9eff;
+    --accent2-dim:#3d9eff22;
+    --amber:     #f5a623;
+    --amber-dim: #f5a62322;
+    --red:       #ff4d6d;
+    --green-text:#00b87a;
+    --blue-text: #3d9eff;
+    --font-sans: 'Sora', sans-serif;
+    --font-mono: 'DM Mono', monospace;
+    --radius:    10px;
+    --radius-lg: 14px;
+  }
+  html { font-size: 14px; }
+  body {
+    font-family: var(--font-sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ─── LAYOUT ────────────────────────────────────────── */
+  .app { display: grid; grid-template-columns: 260px 1fr; min-height: 100vh; }
+
+  /* ─── SIDEBAR ───────────────────────────────────────── */
+  .sidebar {
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    padding: 1.5rem 1.125rem;
+    position: sticky; top: 0; height: 100vh;
+    overflow-y: auto;
+    display: flex; flex-direction: column; gap: 1.375rem;
+  }
+  .sidebar::-webkit-scrollbar { width: 3px; }
+  .sidebar::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+  .logo {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .logo-text { font-family: var(--font-mono); font-size: 13px; font-weight: 500; color: var(--muted); letter-spacing: .08em; }
+  .logo-text span { color: var(--accent); }
+  .logo-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+  .filter-group { display: flex; flex-direction: column; gap: .5rem; }
+  .filter-label {
+    font-family: var(--font-mono);
+    font-size: 9.5px; font-weight: 500;
+    color: var(--muted); letter-spacing: .14em; text-transform: uppercase;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chip {
+    font-size: 11.5px; padding: 4px 10px;
+    border-radius: 20px;
+    border: 1px solid var(--border2);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer; transition: all .18s; font-family: var(--font-sans);
+  }
+  .chip:hover { border-color: var(--border2); color: var(--text); }
+  .chip.active { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+  .chip.active-blue { background: var(--accent2-dim); border-color: var(--accent2); color: var(--accent2); }
+
+  .sidebar-footer {
+    margin-top: auto; padding-top: 1rem;
+    border-top: 1px solid var(--border);
+    font-size: 10.5px; color: var(--muted); line-height: 1.7;
+    font-family: var(--font-mono);
+  }
+  .sidebar-footer a { color: var(--accent); text-decoration: none; }
+
+  /* ─── MAIN ──────────────────────────────────────────── */
+  .main { display: flex; flex-direction: column; min-width: 0; }
+
+  .topbar {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: .875rem 1.5rem;
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    position: sticky; top: 0; z-index: 20;
+  }
+  .topbar-left { display: flex; align-items: center; gap: .75rem; }
+  .topbar h1 { font-size: 14.5px; font-weight: 500; letter-spacing: -.01em; }
+  .badge-count {
+    font-family: var(--font-mono); font-size: 11px;
+    background: var(--bg3); border: 1px solid var(--border2);
+    border-radius: 20px; padding: 2px 10px; color: var(--muted);
+  }
+  .badge-live {
+    font-family: var(--font-mono); font-size: 10px;
+    background: var(--accent-dim); border: 1px solid var(--accent);
+    border-radius: 20px; padding: 2px 9px; color: var(--accent); font-weight: 500;
+  }
+  .topbar-right { display: flex; align-items: center; gap: .625rem; }
+  .sort-select {
+    font-size: 11.5px; padding: 5px 10px;
+    border-radius: var(--radius); border: 1px solid var(--border2);
+    background: var(--bg3); color: var(--muted);
+    cursor: pointer; font-family: var(--font-sans);
+    transition: border-color .15s;
+  }
+  .sort-select:hover { border-color: var(--border2); color: var(--text); }
+  .btn-add {
+    font-size: 12.5px; font-weight: 500; padding: 6px 15px;
+    border-radius: var(--radius); border: none;
+    background: var(--accent); color: #0d0f14;
+    cursor: pointer; display: flex; align-items: center; gap: 5px;
+    transition: opacity .15s; font-family: var(--font-sans);
+  }
+  .btn-add:hover { opacity: .85; }
+
+  /* ─── CONTENT ───────────────────────────────────────── */
+  .content { padding: 1.25rem 1.5rem; display: flex; flex-direction: column; gap: .875rem; }
+
+  /* Stats row */
+  .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: .75rem; }
+  .stat {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: .875rem 1rem;
+    transition: border-color .2s;
+  }
+  .stat:hover { border-color: var(--border2); }
+  .stat-label { font-family: var(--font-mono); font-size: 9.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .1em; margin-bottom: 5px; }
+  .stat-val { font-size: 24px; font-weight: 600; letter-spacing: -.02em; }
+  .stat-val.green { color: var(--accent); }
+  .stat-val.blue  { color: var(--accent2); }
+
+  /* Job cards */
+  .job-card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); padding: 1.1rem 1.25rem;
+    display: grid; grid-template-columns: 1fr auto;
+    gap: .75rem; transition: border-color .18s, box-shadow .18s;
+    animation: fadeIn .3s ease both;
+  }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+  .job-card:hover { border-color: var(--border2); box-shadow: 0 4px 24px rgba(0,0,0,.25); }
+  .job-card.saved  { border-left: 3px solid var(--accent);  padding-left: calc(1.25rem - 2px); }
+  .job-card.applied{ border-left: 3px solid var(--accent2); padding-left: calc(1.25rem - 2px); }
+
+  .job-title { font-size: 14px; font-weight: 500; margin-bottom: 3px; letter-spacing: -.01em; }
+  .job-company { font-size: 12px; color: var(--muted); margin-bottom: .5rem; }
+
+  .job-badges { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: .5rem; }
+  .jb {
+    font-size: 10.5px; padding: 3px 9px; border-radius: 20px; font-weight: 500;
+    font-family: var(--font-mono);
+  }
+  .jb-role { background: var(--accent-dim); color: var(--accent); border: 1px solid var(--accent)3a; }
+  .jb-loc  { background: var(--bg3); color: var(--muted); border: 1px solid var(--border); }
+  .jb-sal  { background: var(--accent2-dim); color: var(--accent2); border: 1px solid var(--accent2)3a; }
+  .jb-gd   { background: var(--amber-dim); color: var(--amber); border: 1px solid var(--amber)3a; }
+  .jb-match-high { background: var(--accent-dim); color: var(--accent); border: 1px solid rgba(0,229,160,.2); }
+  .jb-match-med  { background: var(--amber-dim); color: var(--amber); border: 1px solid rgba(245,166,35,.2); }
+  .jb-match-low  { background: var(--bg3); color: var(--muted); border: 1px solid var(--border); }
+
+  .job-footer { display: flex; align-items: center; gap: .625rem; flex-wrap: wrap; margin-top: .375rem; }
+  .job-source { font-size: 10.5px; color: var(--muted); font-family: var(--font-mono); display: flex; align-items: center; gap: 4px; }
+  .live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); display: inline-block; }
+  .apply-link {
+    font-size: 11px; color: var(--accent2); text-decoration: none;
+    display: flex; align-items: center; gap: 3px; font-family: var(--font-mono);
+    transition: opacity .15s;
+  }
+  .apply-link:hover { opacity: .75; }
+  .match-reason {
+    font-size: 11px; color: var(--muted); margin-top: 6px; line-height: 1.55;
+    padding-top: 6px; border-top: 1px solid var(--border);
+  }
+
+  .job-right {
+    display: flex; flex-direction: column;
+    align-items: flex-end; justify-content: space-between;
+    gap: .5rem; min-width: 80px;
+  }
+  .job-actions { display: flex; gap: 5px; }
+  .act-btn {
+    width: 28px; height: 28px; border-radius: 7px;
+    border: 1px solid var(--border2); background: var(--bg3);
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    color: var(--muted); font-size: 14px; transition: all .15s;
+  }
+  .act-btn:hover { border-color: var(--border2); color: var(--text); }
+  .act-btn.save-on  { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+  .act-btn.apply-on { background: var(--accent2-dim); border-color: var(--accent2); color: var(--accent2); }
+  .act-btn.del:hover { background: rgba(255,77,109,.12); border-color: var(--red); color: var(--red); }
+
+  .stars { font-size: 11px; color: var(--amber); font-family: var(--font-mono); }
+
+  /* Empty state */
+  .empty {
+    text-align: center; padding: 3.5rem 1rem;
+    color: var(--muted); font-size: 13px;
+  }
+  .empty-icon { font-size: 2rem; margin-bottom: .75rem; display: block; color: var(--border2); }
+
+  /* ─── MODAL ─────────────────────────────────────────── */
+  .overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,.65); backdrop-filter: blur(4px);
+    z-index: 100; align-items: center; justify-content: center;
+  }
+  .overlay.open { display: flex; }
+  .modal {
+    background: var(--bg2); border: 1px solid var(--border2);
+    border-radius: var(--radius-lg); width: 560px;
+    max-width: 94vw; max-height: 88vh; overflow-y: auto; padding: 1.5rem;
+    animation: slideUp .22s ease;
+  }
+  @keyframes slideUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+  .modal-title { font-size: 15.5px; font-weight: 500; }
+  .modal-close {
+    width: 28px; height: 28px; border-radius: 7px;
+    border: 1px solid var(--border2); background: var(--bg3);
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    font-size: 16px; color: var(--muted); transition: all .15s;
+  }
+  .modal-close:hover { color: var(--text); border-color: var(--border2); }
+
+  textarea {
+    width: 100%; min-height: 160px; padding: .875rem;
+    border-radius: var(--radius); border: 1px solid var(--border2);
+    background: var(--bg3); color: var(--text);
+    font-size: 12.5px; font-family: var(--font-sans);
+    resize: vertical; line-height: 1.6; transition: border-color .15s;
+  }
+  textarea:focus { outline: none; border-color: var(--accent); }
+  textarea::placeholder { color: var(--muted); }
+
+  .ai-status {
+    font-size: 11.5px; color: var(--muted); margin: .5rem 0;
+    min-height: 18px; display: flex; align-items: center; gap: 6px;
+    font-family: var(--font-mono);
+  }
+  .spinner {
+    width: 12px; height: 12px;
+    border: 1.5px solid var(--border2); border-top-color: var(--accent);
+    border-radius: 50%; animation: spin .7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .preview-box {
+    display: none; background: var(--bg3); border-radius: var(--radius);
+    padding: .875rem; margin: .75rem 0; font-size: 12px;
+    border: 1px solid var(--border);
+  }
+  .preview-box.show { display: block; }
+  .preview-row { display: flex; gap: .5rem; margin-bottom: 3px; }
+  .preview-key { color: var(--muted); min-width: 90px; font-family: var(--font-mono); font-size: 11px; }
+  .preview-val { color: var(--text); font-weight: 500; }
+
+  .modal-actions { display: flex; gap: .5rem; justify-content: flex-end; margin-top: 1rem; }
+  .btn-secondary {
+    font-size: 12.5px; padding: 7px 15px; border-radius: var(--radius);
+    border: 1px solid var(--border2); background: var(--bg3);
+    color: var(--muted); cursor: pointer; font-family: var(--font-sans); transition: color .15s;
+  }
+  .btn-secondary:hover { color: var(--text); }
+  .btn-primary {
+    font-size: 12.5px; font-weight: 600; padding: 7px 17px;
+    border-radius: var(--radius); border: none;
+    background: var(--accent); color: #0d0f14;
+    cursor: pointer; font-family: var(--font-sans); transition: opacity .15s;
+  }
+  .btn-primary:disabled { opacity: .4; cursor: default; }
+  .btn-primary:hover:not(:disabled) { opacity: .85; }
+
+  /* ─── API KEY SETUP ─────────────────────────────────── */
+  .setup-bar {
+    background: var(--amber-dim); border-bottom: 1px solid rgba(245,166,35,.25);
+    padding: .6rem 1.5rem; font-size: 12px; color: var(--amber);
+    display: flex; align-items: center; gap: .625rem; font-family: var(--font-mono);
+  }
+  .setup-bar input {
+    flex: 1; padding: 5px 10px; border-radius: var(--radius);
+    border: 1px solid rgba(245,166,35,.35); background: var(--bg);
+    color: var(--text); font-size: 12px; font-family: var(--font-mono);
+  }
+  .setup-bar input:focus { outline: none; border-color: var(--amber); }
+  .btn-save-key {
+    font-size: 11.5px; padding: 5px 12px; border-radius: var(--radius);
+    border: 1px solid var(--amber); background: var(--amber-dim);
+    color: var(--amber); cursor: pointer; font-family: var(--font-mono);
+    font-weight: 500; white-space: nowrap;
+  }
+
+  /* ─── RESPONSIVE ────────────────────────────────────── */
+  @media (max-width: 700px) {
+    .app { grid-template-columns: 1fr; }
+    .sidebar { position: static; height: auto; display: none; }
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<!-- API KEY BAR -->
+<div class="setup-bar" id="setup-bar">
+  <span>⚡ AI extraction requires an Anthropic API key (stored locally in your browser only):</span>
+  <input type="password" id="api-key-input" placeholder="sk-ant-..." />
+  <button class="btn-save-key" onclick="saveApiKey()">Save key</button>
+  <button class="btn-save-key" style="border-color:var(--muted);color:var(--muted)" onclick="hideSetupBar()">Dismiss</button>
+</div>
+
+<div class="app">
+  <!-- ─── SIDEBAR ──────────────────────────────────────── -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-text">MK / <span>CFD Jobs</span></div>
+      <div class="logo-dot"></div>
+    </div>
+
+    <div class="filter-group">
+      <div class="filter-label">Role type</div>
+      <div class="chips">
+        <span class="chip active" data-f="role" data-v="all">All</span>
+        <span class="chip" data-f="role" data-v="trader">Trader / Dealer</span>
+        <span class="chip" data-f="role" data-v="risk">Internal Risk</span>
+        <span class="chip" data-f="role" data-v="mm">Market Making</span>
+        <span class="chip" data-f="role" data-v="ops">Operations</span>
+        <span class="chip" data-f="role" data-v="liquidity">Liquidity</span>
+      </div>
+    </div>
+
+    <div class="filter-group">
+      <div class="filter-label">Package (AED / year)</div>
+      <div class="chips">
+        <span class="chip active" data-f="sal" data-v="all">All</span>
+        <span class="chip" data-f="sal" data-v="240">≤ 240k</span>
+        <span class="chip" data-f="sal" data-v="480">240k – 480k</span>
+        <span class="chip" data-f="sal" data-v="700">480k – 700k</span>
+        <span class="chip" data-f="sal" data-v="701">700k +</span>
+      </div>
+    </div>
+
+    <div class="filter-group">
+      <div class="filter-label">AI match score</div>
+      <div class="chips">
+        <span class="chip active" data-f="match" data-v="all">All</span>
+        <span class="chip" data-f="match" data-v="80">High  80 %+</span>
+        <span class="chip" data-f="match" data-v="60">Med  60 %+</span>
+      </div>
+    </div>
+
+    <div class="filter-group">
+      <div class="filter-label">Glassdoor rating</div>
+      <div class="chips">
+        <span class="chip active" data-f="gd" data-v="all">All</span>
+        <span class="chip" data-f="gd" data-v="4">4.0 +</span>
+        <span class="chip" data-f="gd" data-v="3">3.0 +</span>
+      </div>
+    </div>
+
+    <div class="filter-group">
+      <div class="filter-label">Status</div>
+      <div class="chips">
+        <span class="chip active" data-f="status" data-v="all">All</span>
+        <span class="chip" data-f="status" data-v="saved">Saved</span>
+        <span class="chip" data-f="status" data-v="applied">Applied</span>
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      Roles sourced from Glassdoor,<br>Indeed &amp; company careers pages.<br>
+      Last refresh: May 2026.<br><br>
+      <a href="https://console.anthropic.com" target="_blank">Get Anthropic API key →</a>
+    </div>
+  </aside>
+
+  <!-- ─── MAIN ────────────────────────────────────────── -->
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1>CFD Trading Desk Roles</h1>
+        <span class="badge-count" id="job-count">0 roles</span>
+        <span class="badge-live">● Live</span>
+      </div>
+      <div class="topbar-right">
+        <select class="sort-select" id="sort-sel" onchange="render()">
+          <option value="match">Sort: Match score</option>
+          <option value="salary">Sort: Salary</option>
+          <option value="newest">Sort: Newest</option>
+        </select>
+        <button class="btn-add" onclick="openModal()">+ Add job</button>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="stats-row">
+        <div class="stat"><div class="stat-label">Total roles</div><div class="stat-val" id="s-total">0</div></div>
+        <div class="stat"><div class="stat-label">Avg match</div><div class="stat-val green" id="s-match">–</div></div>
+        <div class="stat"><div class="stat-label">Saved</div><div class="stat-val blue" id="s-saved">0</div></div>
+        <div class="stat"><div class="stat-label">Applied</div><div class="stat-val" id="s-applied">0</div></div>
+      </div>
+      <div id="list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── ADD JOB MODAL ────────────────────────────────── -->
+<div class="overlay" id="overlay" onclick="closeBg(event)">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">Paste job description</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <textarea id="jd-text" placeholder="Paste the full job description here — AI will extract the title, company, location, role type, salary range, and match it against Mohammad Kanaan's CV (Trader at Equiti Group, A/B book risk, PrimeXM, MT4/MT5, CISI L3)..."></textarea>
+    <div class="ai-status" id="ai-st"></div>
+    <div class="preview-box" id="preview"></div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn-primary" id="btn-extract" onclick="extract()">Extract with AI</button>
+      <button class="btn-primary" id="btn-add" style="display:none" onclick="addJob()">Add to board</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════
+   DATA
+══════════════════════════════════════════════════════ */
+const CV = `Mohammad Kanaan — CFD Trading Desk Professional, Dubai UAE.
+Role: Trader at Equiti Group (Oct 2025–Present) — P&L and risk exposure management, book segmentation via flow analytics, swaps/dividends/futures expiries, risk algorithm monitoring, new product lifecycle management.
+Previous: Brokerage & Premium Services Lead / SCA Operations Manager at Equiti Group (Apr 2022–Oct 2025): 18% trading volume increase, 22% HNW client retention improvement, B2B liquidity solutions, 50%+ company revenue impacted.
+Earlier: Senior Retail Operations Officer (2020–2022); Logistics Officer (2018–2020).
+Education: German Jordanian University, Logistics & Supply Chain Management. Internship: University of Nürtingen-Geislingen & Hamburg Commercial Bank, Germany.
+Skills: A/B/C/NTP Book Risk Modeling, NOP & Exposure Monitoring, Toxic Flow Identification, P&L Reconciliation, Liquidity & Spread Optimisation, Manual Exposure Hedging, B2B/HNW Liquidity Solutions, PrimeXM & Bridge Management, MT4/MT5 Manager Administration, Revenue Retention.
+Certifications: CISI Level 3 (Certified Operations Manager) — UAE Financial Rules and Regulations.`;
+
+let jobs = [
+  { id:1, live:true, status:'none',
+    title:'Senior MT5 / CFD / Forex Dealer', company:'Tattvam Markets', location:'Dubai, UAE',
+    type:'trader', tag:'Trader / Dealer', sMin:240000, sMax:420000, sal:'AED 240k – 420k',
+    gd:null, score:91, label:'high',
+    reason:'Direct match: PrimeXM bridge management, A/B-book execution, MT4/MT5 administration — all explicitly required.',
+    url:'https://www.glassdoor.com/job-listing/senior-mt5-cfd-forex-dealer-tattvam-markets-JV_IC2204498_KO0,27_KE28,43.htm?jl=1010068459153',
+    src:'Glassdoor', ts: Date.now() - 3*864e5 },
+
+  { id:2, live:true, status:'none',
+    title:'Risk Manager (Forex / CFD Brokerage)', company:'Aurum Infinity Documents Clearing', location:'Dubai, UAE',
+    type:'risk', tag:'Internal Risk', sMin:300000, sMax:500000, sal:'AED 300k – 500k',
+    gd:null, score:89, label:'high',
+    reason:'Core fit: A/B-book exposure, toxic flow detection, NOP monitoring, MT4/MT5 Manager, PrimeXM — all in Mohammad\'s toolkit.',
+    url:'https://www.glassdoor.com/job-listing/job-title-risk-manager-aurum-infinity-documents-clearing-services-llc-JV_IC2204498_KO0,22_KE23,69.htm?jl=1009797604473',
+    src:'Glassdoor', ts: Date.now() - 8*864e5 },
+
+  { id:3, live:true, status:'none',
+    title:'Senior Dealer (FX / CFD)', company:'Regulated Multi-Asset Brokerage (via Boundless)', location:'Abu Dhabi, UAE',
+    type:'trader', tag:'Trader / Dealer', sMin:220000, sMax:440000, sal:'AED 220k – 440k',
+    gd:null, score:87, label:'high',
+    reason:'Trade execution, risk exposure, and liquidity management across asset classes maps directly to Mohammad\'s current Equiti Trader role.',
+    url:'https://ae.indeed.com/q-cfd-trading,-indices,-commodities-l-dubai-jobs.html',
+    src:'Indeed / Boundless', ts: Date.now() - 14*864e5 },
+
+  { id:4, live:true, status:'none',
+    title:'Senior Dealer', company:'CFI Financial Group', location:'Dubai / Larnaca',
+    type:'trader', tag:'Trader / Dealer', sMin:280000, sMax:480000, sal:'AED 280k – 480k (est.)',
+    gd:3.8, score:84, label:'high',
+    reason:'Multi-asset dealing desk at major CFD broker; FX, commodities, indices execution matches Mohammad\'s Equiti dealing experience.',
+    url:'https://cfi.trade/en/uae/company/careers',
+    src:'CFI Careers', ts: Date.now() - 20*864e5 },
+
+  { id:5, live:true, status:'none',
+    title:'Head of Dealing Desk – Forex Broker', company:'Kira Financial Brokerage', location:'Dubai, UAE',
+    type:'trader', tag:'Trader / Dealer', sMin:480000, sMax:720000, sal:'AED 480k – 720k',
+    gd:null, score:82, label:'high',
+    reason:'Manage daily forex/CFD dealing desk, A/B/Hybrid execution models — senior leadership step aligned with Mohammad\'s Brokerage Lead background at Equiti.',
+    url:'https://ae.indeed.com/q-forex-l-dubai-jobs.html',
+    src:'Indeed', ts: Date.now() - 5*864e5 },
+
+  { id:6, live:true, status:'none',
+    title:'Quantitative Risk Analyst – FX/CFD', company:'PrimeXM', location:'Limassol / Remote',
+    type:'risk', tag:'Internal Risk', sMin:400000, sMax:650000, sal:'AED 400k – 650k (est.)',
+    gd:4.1, score:72, label:'med',
+    reason:'Strong overlap on A/B-book and liquidity aggregation; however the role skews heavily quant/Python — a stretch target for Mohammad\'s current profile.',
+    url:'https://primexm.com/careers/',
+    src:'PrimeXM Careers', ts: Date.now() - 10*864e5 },
+
+  { id:7, live:true, status:'none',
+    title:'MT5 Manager – Operations / Trading Support', company:'Kira Financial Brokerage', location:'Dubai, UAE',
+    type:'ops', tag:'Operations', sMin:180000, sMax:300000, sal:'AED 180k – 300k',
+    gd:null, score:78, label:'med',
+    reason:'MT5 Manager and trading ops directly match; slightly below Mohammad\'s current seniority but a strong technical fit.',
+    url:'https://ae.indeed.com/q-forex-trading-l-dubai-jobs.html',
+    src:'Indeed', ts: Date.now() - 18*864e5 },
+];
+
+let extracted = null;
+const F = { role:'all', sal:'all', match:'all', gd:'all', status:'all' };
+
+/* ══════════════════════════════════════════════════════
+   API KEY
+══════════════════════════════════════════════════════ */
+function getKey() { return localStorage.getItem('mk_api_key') || ''; }
+function saveApiKey() {
+  const k = document.getElementById('api-key-input').value.trim();
+  if (!k) return;
+  localStorage.setItem('mk_api_key', k);
+  hideSetupBar();
+}
+function hideSetupBar() { document.getElementById('setup-bar').style.display = 'none'; }
+window.addEventListener('load', () => {
+  if (getKey()) hideSetupBar();
+  else document.getElementById('api-key-input').value = getKey();
+});
+
+/* ══════════════════════════════════════════════════════
+   HELPERS
+══════════════════════════════════════════════════════ */
+function stars(r) {
+  if (!r) return '<span style="color:var(--muted);font-size:10.5px;font-family:var(--font-mono)">No GD rating</span>';
+  let s = '';
+  for (let i=0;i<5;i++) s += i<Math.floor(r)?'★':(i===Math.floor(r)&&r%1>=.5?'½':'☆');
+  return `<span class="stars">${s} ${r.toFixed(1)}</span>`;
+}
+function matchBadge(score, label) {
+  const cls = label==='high'?'jb-match-high':label==='med'?'jb-match-med':'jb-match-low';
+  return `<span class="jb ${cls}">${score}% match</span>`;
+}
+function ago(ts) {
+  const d = Math.round((Date.now()-ts)/864e5);
+  return d===0?'Today':d===1?'Yesterday':`${d}d ago`;
+}
+
+/* ══════════════════════════════════════════════════════
+   RENDER
+══════════════════════════════════════════════════════ */
+function filtered() {
+  return jobs.filter(j => {
+    if (F.role!=='all' && j.type!==F.role) return false;
+    if (F.sal!=='all') {
+      if (F.sal==='240' && j.sMin>240000) return false;
+      if (F.sal==='480' && (j.sMin<240000||j.sMin>480000)) return false;
+      if (F.sal==='700' && (j.sMin<480000||j.sMin>700000)) return false;
+      if (F.sal==='701' && j.sMin<=700000) return false;
+    }
+    if (F.match!=='all' && j.score < parseFloat(F.match)) return false;
+    if (F.gd!=='all' && (!j.gd || j.gd < parseFloat(F.gd))) return false;
+    if (F.status!=='all' && j.status!==F.status) return false;
+    return true;
+  });
+}
+
+function render() {
+  const sort = document.getElementById('sort-sel').value;
+  let list = filtered();
+  if (sort==='match')  list.sort((a,b)=>b.score-a.score);
+  else if (sort==='salary') list.sort((a,b)=>b.sMin-a.sMin);
+  else list.sort((a,b)=>b.ts-a.ts);
+
+  document.getElementById('job-count').textContent = `${list.length} role${list.length!==1?'s':''}`;
+  const s = jobs.filter(j=>j.status==='saved').length;
+  const a = jobs.filter(j=>j.status==='applied').length;
+  const avg = list.length ? Math.round(list.reduce((acc,j)=>acc+j.score,0)/list.length) : 0;
+  document.getElementById('s-total').textContent   = jobs.length;
+  document.getElementById('s-match').textContent   = avg ? avg+'%' : '–';
+  document.getElementById('s-saved').textContent   = s;
+  document.getElementById('s-applied').textContent = a;
+
+  const el = document.getElementById('list');
+  if (!list.length) {
+    el.innerHTML = '<div class="empty"><span class="empty-icon">⬡</span>No roles match your filters.</div>';
+    return;
+  }
+  el.innerHTML = list.map((j,i) => {
+    const sc = j.status==='saved'?' saved':j.status==='applied'?' applied':'';
+    const saveCls  = j.status==='saved'?' save-on':'';
+    const applyCls = j.status==='applied'?' apply-on':'';
+    return `<div class="job-card${sc}" style="animation-delay:${i*40}ms">
+      <div>
+        <div class="job-title">${j.title}</div>
+        <div class="job-company">${j.company}</div>
+        <div class="job-badges">
+          <span class="jb jb-role">${j.tag}</span>
+          <span class="jb jb-loc">${j.location}</span>
+          <span class="jb jb-sal">${j.sal}</span>
+          ${j.gd?`<span class="jb jb-gd">GD ${j.gd.toFixed(1)}</span>`:''}
+        </div>
+        <div class="job-footer">
+          ${matchBadge(j.score, j.label)}
+          <span class="job-source">${j.live?'<span class="live-dot"></span>':''} ${j.src} · ${ago(j.ts)}</span>
+          ${j.url?`<a class="apply-link" href="${j.url}" target="_blank">↗ Apply</a>`:''}
+        </div>
+        ${j.reason?`<div class="match-reason">${j.reason}</div>`:''}
+      </div>
+      <div class="job-right">
+        <div class="job-actions">
+          <button class="act-btn${saveCls}"  title="Save"         onclick="toggle(${j.id},'saved')">⊹</button>
+          <button class="act-btn${applyCls}" title="Mark applied" onclick="toggle(${j.id},'applied')">✓</button>
+          <button class="act-btn del"        title="Remove"       onclick="remove(${j.id})">⊗</button>
+        </div>
+        ${stars(j.gd)}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggle(id, s) {
+  const j = jobs.find(x=>x.id===id);
+  if (j) { j.status = j.status===s?'none':s; render(); }
+}
+function remove(id) { jobs = jobs.filter(x=>x.id!==id); render(); }
+
+/* ══════════════════════════════════════════════════════
+   CHIPS
+══════════════════════════════════════════════════════ */
+document.querySelectorAll('.chip').forEach(c => {
+  c.addEventListener('click', () => {
+    const f=c.dataset.f, v=c.dataset.v;
+    document.querySelectorAll(`.chip[data-f="${f}"]`).forEach(x=>x.classList.remove('active','active-blue'));
+    c.classList.add('active');
+    F[f] = v;
+    render();
+  });
+});
+
+/* ══════════════════════════════════════════════════════
+   MODAL
+══════════════════════════════════════════════════════ */
+function openModal() {
+  document.getElementById('overlay').classList.add('open');
+  document.getElementById('jd-text').value = '';
+  document.getElementById('ai-st').innerHTML = '';
+  document.getElementById('preview').className = 'preview-box';
+  document.getElementById('preview').innerHTML = '';
+  document.getElementById('btn-extract').style.display = 'inline-flex';
+  document.getElementById('btn-extract').disabled = false;
+  document.getElementById('btn-add').style.display = 'none';
+  extracted = null;
+}
+function closeModal() { document.getElementById('overlay').classList.remove('open'); }
+function closeBg(e)  { if (e.target===document.getElementById('overlay')) closeModal(); }
+
+async function extract() {
+  const text = document.getElementById('jd-text').value.trim();
+  if (!text || text.length < 50) {
+    document.getElementById('ai-st').innerHTML = 'Please paste at least 50 characters.';
+    return;
+  }
+  const apiKey = getKey();
+  if (!apiKey) {
+    document.getElementById('ai-st').innerHTML = 'Add your Anthropic API key in the yellow bar above first.';
+    return;
+  }
+  document.getElementById('btn-extract').disabled = true;
+  document.getElementById('ai-st').innerHTML = '<div class="spinner"></div> AI extracting job details...';
+
+  const prompt = `You are a CFD industry job analyst. Extract and assess this job for the candidate below.\n\nCANDIDATE CV:\n${CV}\n\nJOB DESCRIPTION:\n${text}\n\nRespond ONLY with valid JSON (no markdown, no backticks):\n{"title":"","company":"","location":"","type":"trader|risk|mm|ops|liquidity|other","tag":"Trader / Dealer|Internal Risk|Market Making|Operations|Liquidity|Other","sMin":0,"sMax":0,"sal":"","gd":null,"score":0,"label":"high|med|low","reason":"1 sentence why match is this score"}`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 800,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error.message);
+    const raw = data.content.map(x=>x.text||'').join('').replace(/```json|```/g,'').trim();
+    extracted = JSON.parse(raw);
+    extracted.id = Date.now();
+    extracted.live = false;
+    extracted.status = 'none';
+    extracted.src = 'Added manually';
+    extracted.ts = Date.now();
+    extracted.url = '';
+    if (extracted.score>=80) extracted.label='high';
+    else if (extracted.score>=60) extracted.label='med';
+    else extracted.label='low';
+
+    document.getElementById('ai-st').innerHTML = '✓ Extracted successfully';
+    const p = document.getElementById('preview');
+    p.innerHTML = `
+      <div class="preview-row"><span class="preview-key">Title</span><span class="preview-val">${extracted.title||'–'}</span></div>
+      <div class="preview-row"><span class="preview-key">Company</span><span class="preview-val">${extracted.company||'–'}</span></div>
+      <div class="preview-row"><span class="preview-key">Location</span><span class="preview-val">${extracted.location||'–'}</span></div>
+      <div class="preview-row"><span class="preview-key">Role type</span><span class="preview-val">${extracted.tag||'–'}</span></div>
+      <div class="preview-row"><span class="preview-key">Package</span><span class="preview-val">${extracted.sal||'Not listed'}</span></div>
+      <div class="preview-row"><span class="preview-key">GD rating</span><span class="preview-val">${extracted.gd?extracted.gd.toFixed(1):'Not found in JD'}</span></div>
+      <div class="preview-row"><span class="preview-key">Match score</span><span class="preview-val">${extracted.score}% (${extracted.label})</span></div>
+      <div class="preview-row"><span class="preview-key">Why</span><span class="preview-val" style="font-weight:400">${extracted.reason||''}</span></div>`;
+    p.classList.add('show');
+    document.getElementById('btn-extract').style.display = 'none';
+    document.getElementById('btn-add').style.display = 'inline-flex';
+  } catch(e) {
+    document.getElementById('ai-st').innerHTML = `Error: ${e.message}`;
+    document.getElementById('btn-extract').disabled = false;
+  }
+}
+
+function addJob() {
+  if (!extracted) return;
+  jobs.unshift(extracted);
+  closeModal();
+  render();
+}
+
+/* ══════════════════════════════════════════════════════
+   INIT
+══════════════════════════════════════════════════════ */
+render();
+</script>
+</body>
+</html>
